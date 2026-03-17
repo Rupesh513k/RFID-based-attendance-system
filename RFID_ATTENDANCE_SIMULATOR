@@ -1,0 +1,41 @@
+import csv
+from datetime import datetime
+import os
+
+# Load student database
+students = {}
+
+try:
+    with open("students.csv", "r") as file:
+        reader = csv.DictReader(file)
+        for row in reader:
+            students[row["card_id"].strip()] = row["name"].strip()
+except FileNotFoundError:
+    print("Error: students.csv file not found")
+    exit()
+
+print("Students Dictionary:", students)
+print("Total Registered Cards:", len(students))
+print("\nRFID Attendance System Started\n")
+
+# Create attendance file with header if it doesn't exist
+if not os.path.exists("attendance.csv"):
+    with open("attendance.csv", "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["Name", "Card_ID", "Time"])
+
+while True:
+    card_id = input("Scan RFID Card (card id): ").strip()
+
+    if card_id in students:
+        name = students[card_id]
+        time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        with open("attendance.csv", "a", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow([name, card_id, time])
+
+        print(f"Attendance Recorded: {name} at {time}\n")
+
+    else:
+        print("Card Not Registered\n")
